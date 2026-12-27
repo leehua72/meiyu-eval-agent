@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>美育作品评价助手 · 自动问答</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --paper:#f7f2e9;
+  --card:#fffdfa;
+  --ink:#2b2925;
+  --ink-soft:#5c5650;
+  --muted:#8b8175;
+  --line:#e7dccd;
+  --line-soft:#f0e7da;
+  --red:#b23a2f;
+  --blue:#2f5d8a;
+  --gold:#a9853a;
+  --green:#5c9a6a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(900px 520px at 92% -12%, rgba(178,58,47,.07), transparent 62%),
+    radial-gradient(760px 460px at -8% 108%, rgba(47,93,138,.08), transparent 62%),
+    var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit}
+.app{
+  max-width:1180px;margin:0 auto;padding:16px 18px 14px;
+  height:100vh;height:100dvh;display:flex;flex-direction:column;
+}
+
+/* ===== 顶部 ===== */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 4px 12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.seal{
+  width:42px;height:42px;border-radius:10px;background:var(--red);color:#fff;
+  font-family:"Noto Serif SC",serif;font-weight:900;font-size:22px;line-height:1;
+  display:flex;align-items:center;justify-content:center;flex:0 0 42px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 4px 12px rgba(178,58,47,.26);
+}
+.brand h1{font-family:"Noto Serif SC",serif;font-size:19px;font-weight:700;margin:0;letter-spacing:.02em}
+.brand .sub{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.meta{display:flex;align-items:center;gap:10px;font-size:12px;color:#7c7266;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;box-shadow:0 0 0 3px rgba(92,154,106,.16)}
+.ghost{
+  border:1px solid var(--line);background:transparent;color:#6b635a;border-radius:999px;
+  padding:5px 12px;font-size:12px;cursor:pointer;transition:.15s;
+}
+.ghost:hover{border-color:var(--red);color:var(--red);background:#fff}
+
+/* ===== 主体 ===== */
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:18px;min-height:0}
+.chat-wrap{
+  display:flex;flex-direction:column;min-height:0;min-width:0;
+  background:rgba(255,253,250,.74);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  box-shadow:0 12px 32px rgba(60,40,20,.07);
+}
+.chat{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.chat::-webkit-scrollbar{width:8px}
+.chat::-webkit-scrollbar-thumb{background:#e2d5c2;border-radius:8px}
+
+.row{display:flex;gap:10px;align-items:flex-start;max-width:100%}
+.row.user{justify-content:flex-end}
+.avatar{
+  width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:var(--red);color:#fff;
+  font-family:"Noto Serif SC",serif;font-weight:700;font-size:14px;
+  display:flex;align-items:center;justify-content:center;margin-top:2px;
+}
+.bubble{
+  max-width:min(100%,720px);min-width:0;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;border-top-left-radius:4px;padding:13px 16px;font-size:14px;line-height:1.78;
+  box-shadow:0 2px 6px rgba(60,40,20,.03);overflow-wrap:anywhere;
+}
+.row.user .bubble{
+  background:var(--ink);color:#faf6ef;border-color:var(--ink);border-radius:14px;
+  border-top-right-radius:4px;max-width:min(88%,560px);
+}
+.bubble p{margin:0 0 9px}
+.bubble p:last-child{margin-bottom:0}
+.bubble b{font-weight:700}
+.ans-title{
+  font-family:"Noto Serif SC",serif;font-weight:700;font-size:16px;line-height:1.5;
+  margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.tag{
+  font-family:"Noto Sans SC",sans-serif;font-weight:500;font-size:11px;color:var(--blue);
+  background:rgba(47,93,138,.08);border:1px solid rgba(47,93,138,.18);
+  padding:1px 8px;border-radius:999px;letter-spacing:.02em;white-space:nowrap;
+}
+.muted{color:#6b635a;font-size:13px}
+.lead{margin:0 0 10px}
+.tbl-wrap{overflow-x:auto;margin:8px 0 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.tbl{border-collapse:collapse;width:100%;min-width:380px;font-size:13px;line-height:1.62}
+.tbl.wide{min-width:640px}
+.tbl th{
+  background:#f6efe4;text-align:left;padding:8px 10px;font-weight:600;color:#4b443c;
+  white-space:nowrap;border-bottom:1px solid var(--line);
+}
+.tbl td{padding:8px 10px;border-top:1px solid var(--line-soft);vertical-align:top}
+.tbl tbody tr:first-child td{border-top:none}
+.tbl tr.hl td{background:#fdf3ea}
+.tbl td:first-child{font-weight:500}
+.tbl.nowrap td:first-child,.tbl.nowrap th:first-child{white-space:nowrap}
+.tip{
+  border-left:3px solid var(--gold);padding:7px 11px;background:#fbf6ea;
+  border-radius:0 8px 8px 0;font-size:13px;color:#5a4f3f;margin:9px 0 0;
+}
+ul.clean,ol.clean{margin:6px 0 10px;padding-left:20px}
+ul.clean li,ol.clean li{margin:4px 0}
+.follow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed #eadfd0}
+.chip{
+  border:1px solid #e3d6c3;background:#fbf7f0;color:#3b342c;border-radius:999px;
+  padding:6px 12px;font-size:12.5px;cursor:pointer;transition:.15s;
+}
+.chip:hover{border-color:var(--red);color:var(--red);background:#fff}
+
+/* 输入框 */
+.composer{display:flex;gap:10px;align-items:flex-end;padding:12px 14px;border-top:1px solid var(--line);background:var(--card)}
+.composer textarea{
+  flex:1;resize:none;border:1px solid #e3d6c3;border-radius:12px;padding:10px 12px;
+  font-family:inherit;font-size:14px;line-height:1.6;background:#fbf8f2;color:inherit;
+  outline:none;max-height:120px;min-height:44px;transition:.15s;
+}
+.composer textarea:focus{border-color:#c9a98a;box-shadow:0 0 0 3px rgba(178,58,47,.08);background:#fff}
+#send{
+  border:none;background:var(--ink);color:#fbf6ee;padding:11px 20px;border-radius:12px;
+  font-size:14px;cursor:pointer;transition:.15s;height:44px;
+}
+#send:hover{background:#3d382f}
+#send:disabled{opacity:.4;cursor:not-allowed}
+.hint{margin:0;padding:0 16px 10px;font-size:12px;color:#9a8f82;background:var(--card)}
+
+/* 侧栏 */
+.side{padding-top:4px;min-width:0}
+.side h2{
+  font-family:"Noto Serif SC",serif;font-size:12.5px;letter-spacing:.1em;color:var(--muted);
+  font-weight:600;margin:0 0 10px;
+}
+.side-chips{display:flex;flex-direction:column;gap:8px}
+.side-chips button{
+  text-align:left;border:1px solid var(--line);background:rgba(255,253,250,.82);
+  border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.45;cursor:pointer;
+  color:#3b342c;transition:.15s;
+}
+.side-chips button:hover{border-color:var(--red);color:var(--red);background:#fff}
+.side-note{margin-top:14px;font-size:12px;color:var(--muted);line-height:1.75}
+.side-note em{font-style:normal;color:var(--red)}
+
+/* 打字指示 */
+.typing .bubble{padding:14px 16px}
+.dots{display:inline-flex;gap:5px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#b9ac98;display:block;animation:bl 1.1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}
+.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+
+/* 窄屏 */
+@media (max-width:980px){
+  .app{padding:10px 12px 12px}
+  .main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:10px}
+  .side{padding:0}
+  .side h2,.side-note{display:none}
+  .side-chips{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:2px}
+  .side-chips button{white-space:nowrap;padding:7px 12px;border-radius:999px}
+  .brand h1{font-size:17px}
+  .brand .sub{font-size:11px}
+  .meta .state{display:none}
+  .chat{padding:14px 12px}
+  .bubble{padding:12px 13px;font-size:13.5px}
+  .seal{width:36px;height:36px;flex-basis:36px;font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="seal" aria-hidden="true">美</div>
+      <div>
+        <h1>美育作品评价助手</h1>
+        <p class="sub">小学艺术（美术）· 课标四大核心素养 · 不打分 · 不排名</p>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="state"><span class="dot"></span> 知识库已加载 · 9 指标 / 4 等级</span>
+      <button class="ghost" id="reset" type="button">清空对话</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="chat-wrap">
+      <div id="chat" class="chat" aria-live="polite"></div>
+      <form id="form" class="composer" autocomplete="off">
+        <textarea id="input" rows="1" placeholder="问点什么：评价维度有哪些／画面组织怎么算良好／家长版怎么写…"></textarea>
+        <button id="send" type="submit">发送</button>
+      </form>
+      <p class="hint">Enter 发送 · Shift + Enter 换行｜回答来自内置评价手册，可被教师校正</p>
+    </section>
+
+    <aside class="side">
+      <h2>常 用 提 问</h2>
+      <div id="sideChips" class="side-chips"></div>
+      <p class="side-note">也可以直接问某个指标名（如「画面组织」），或者让我出<em>一个示例</em>。</p>
+    </aside>
+  </main>
+
+</div>
+
+<script>
+/* ================= 工具 ================= */
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function tbl(head, rows, cls){
+  var h = head.map(function(x){return '<th>'+x+'</th>';}).join('');
+  var b = rows.map(function(r){
+    var c = r.map(function(x){return '<td>'+x+'</td>';}).join('');
+    return '<tr>'+c+'</tr>';
+  }).join('');
+  return '<div class="tbl-wrap"><table class="tbl '+(cls||'')+'"><thead><tr>'+h+'</tr></thead><tbody>'+b+'</tbody></table></div>';
+}
+
+/* ================= 评价数据 ================= */
+var LEVEL_ORDER = ['待发展','基本达成','良好','突出'];
+var LEVEL_SHORT = {'待发展':'待','基本达成':'基','良好':'良','突出':'突'};
+
+var DIMS = [
+  {name:'形式要素运用', lit:'审美感知', scope:'色彩、线条、形状、肌理',
+   alias:['形式要素','色彩搭配','色彩','线条','形状','肌理','明暗'],
+   a:{'待发展':'单一手法重复，未见要素区分','基本达成':'能区分基本要素，如冷暖、粗细、大小','良好':'有意识运用要素对比服务画面需要','突出':'要素运用形成统一调性，能传达情绪或氛围'},
+   tip:'别写「色彩丰富」。写清用了哪几种色、什么关系：「暖黄、赭石、深褐三个邻近色，没有对比色」。'},
+  {name:'画面组织', lit:'审美感知', scope:'构图、主次、空间',
+   alias:['构图','主次','画面组织','空间','留白'],
+   a:{'待发展':'元素散落，无主次','基本达成':'有主体，但位置随意或顶格居中','良好':'主次明确，有留白与视线引导','突出':'构图有节奏，前后疏密主动经营'},
+   tip:'先写位置再定级：「主体压在正中且顶到画幅右缘」，再判等级。'},
+  {name:'媒材与技法控制', lit:'艺术表现', scope:'工具控制、媒材特性',
+   alias:['媒材','技法','媒材质感','笔触','水彩','水墨'],
+   a:{'待发展':'工具使用生疏，边界失控或涂抹脏乱','基本达成':'能基本控制工具，边界在意图之内','良好':'能借媒材特性表现质感，如干湿、厚薄、笔锋','突出':'技法选择与表达目的一致，有个人手感'},
+   tip:'写清技法带来的效果：「水彩平涂边缘干净，衣服用点染出布料质感」。'},
+  {name:'造型与结构', lit:'艺术表现', scope:'形体、比例、结构关系',
+   alias:['造型','结构','比例','形体'],
+   a:{'待发展':'形体残缺，结构关系混乱','基本达成':'形体可辨，基本比例成立','良好':'结构清楚，有细节取舍','突出':'造型有概括力或个人化处理'},
+   tip:'只写可见比例，不写「造型不准」：「头身比约 1:3，四肢长度接近躯干」。'},
+  {name:'完成度', lit:'艺术表现', scope:'整体完成、细节收尾',
+   alias:['完成度','收尾','未完成'],
+   a:{'待发展':'大面积未完成或明显敷衍','基本达成':'主体完成，局部潦草','良好':'整体完整，细节到位','突出':'完整且有余韵，收尾有考虑'},
+   tip:'区分「没画完」和「留白是选择」：看边缘是否收笔、与背景是否混在一起。'},
+  {name:'构思独特性', lit:'创意实践', scope:'构思来源、个人视角',
+   alias:['构思','创意','视角','独特'],
+   a:{'待发展':'完全照抄范例或素材','基本达成':'有个人改动，如换色、换角度、加物','良好':'有个人视角，能看出想法','突出':'有意外发现或独特处理，超出常规预期'},
+   tip:'儿童画里的变形夸张先视为表达选择，不因「不像」扣分；看是否照抄范例。'},
+  {name:'探索与修改', lit:'创意实践', scope:'试错、迭代、过程痕迹',
+   alias:['探索','修改','试错','草稿','过程'],
+   a:{'待发展':'一次成形，无调整痕迹','基本达成':'有局部修改，如覆盖、擦改','良好':'有明确试错与迭代，如草稿、叠加、重构','突出':'修改过程本身构成表达，如保留笔痕、并置层次'},
+   tip:'没有草稿或过程照时直接填「信息不足」，不要猜。'},
+  {name:'主题表达', lit:'文化理解', scope:'主题对应、情感传达',
+   alias:['主题','文化理解'],
+   a:{'待发展':'内容与主题无关','基本达成':'能对应主题，表述直白','良好':'能传达对主题的理解或情感','突出':'能把主题与个人经验或文化情境连接'},
+   tip:'写画面中的具体线索：「出现老屋、稻田、人物，可对应家乡」。'},
+  {name:'美术语言与评述', lit:'文化理解', scope:'口头或文字说明（需创作说明）',
+   alias:['评述','创作说明','美术语言'],
+   a:{'待发展':'无说明或答非所问','基本达成':'能说出画了什么','良好':'能说出为什么这样画','突出':'能用美术语言解释自己的选择'},
+   tip:'没有创作说明时一律填「信息不足」，不推断学生的想法。'}
+];
+
+var LEVELS = [
+  {name:'待发展', def:'需要支持才能达成', typical:'要素缺失或明显失控'},
+  {name:'基本达成', def:'达到本学段基本要求', typical:'能完成意图，处理偏直白、单一'},
+  {name:'良好', def:'有意识运用方法', typical:'能看出主动的选择与经营'},
+  {name:'突出', def:'形成统一调性', typical:'有概括力或个人处理，能传达情绪'}
+];
+
+var LESSONS = [
+  {k:['绘画','画画','儿童画','水彩','水墨','国画','彩铅'], name:'绘画',
+   items:['形式要素运用','画面组织','媒材与技法控制','造型与结构','完成度','构思独特性','探索与修改','主题表达'],
+   hasAnchor:true},
+  {k:['手工','立体','陶艺','泥塑','剪纸'], name:'手工 / 立体',
+   items:['结构合理性','工艺精细度','材料利用','功能与美感','构思独特性','探索与修改'], hasAnchor:false},
+  {k:['书法','写字','毛笔字'], name:'书法',
+   items:['笔法（起收转折）','结体（间架）','章法（行气布局）','墨法节奏','临帖忠实度与个性'], hasAnchor:false},
+  {k:['设计','海报','招贴'], name:'设计 / 海报',
+   items:['信息层级','视觉传达有效性','形式统一','创意概念','可实施性'], hasAnchor:false},
+  {k:['欣赏','评述','美术欣赏'], name:'欣赏 / 评述',
+   items:['感知描述','形式分析','意义解释','评价判断（费德曼四步）'], hasAnchor:false}
+];
+
+var STAGES = [
+  {name:'低段 1-2 年级', k:['低段','低年级','一二年级','一年级','二年级','1-2'], rule:'侧重构思与表达意愿，技法不设硬性要求，等级判定放宽一档'},
+  {name:'中段 3-4 年级', k:['中段','中年级','三四年级','三年级','四年级','3-4'], rule:'开始纳入形式要素与技法控制'},
+  {name:'高段 5-6 年级', k:['高段','高年级','五六年级','五年级','六年级','5-6'], rule:'纳入文化理解与自主表达，技法要求提高'}
+];
+
+var REPL = [
+  {banned:'画面很生动', use:'用了三条连续曲线画头发，末梢收笔变细'},
+  {banned:'构图很好', use:'主体在画面偏右下，左侧留白约占 1/4'},
+  {banned:'色彩丰富', use:'用了暖黄、赭石、深褐三个邻近色，没有对比色'},
+  {banned:'注意色彩搭配', use:'背景换成冷色，人物保持暖色，主体会自己跳出来'},
+  {banned:'多练习线条', use:'同一组衣纹换三种线速各画一张，比较哪张更稳'},
+  {banned:'孩子很有天赋', use:'这次主动尝试了俯视角度，是新的观察方式'},
+  {banned:'画得不够认真', use:'右下角人物未收笔，边缘线与背景混在一起'},
+  {banned:'画面比较空', use:'左侧 1/3 区域没有元素，可加一组远景树'},
+  {banned:'线条流畅', use:'衣纹用长弧线，转折处不断笔'},
+  {banned:'造型不准', use:'头身比约 1:3，四肢长度与躯干接近'},
+  {banned:'主题不够突出', use:'主体和背景明度接近，缩小看分不出主次'}
+];
+
+/* ================= 示例卡 ================= */
+var SAMPLE_FULL = ''
++'<div class="ans-title">示例 · 精评卡 <span class="tag">虚构学生，仅示结构</span></div>'
++'<p class="muted">中段 3 年级｜绘画《我的家乡》｜采集方式：实物展台抓拍</p>'
++'<p><b>一、整体印象</b><br>画面右下角是一组三层楼房和两个人物，左侧大面积留白，天空平涂一种蓝；最突出的地方是把老屋画成了从上往下看的俯视角度。</p>'
++'<p><b>二、维度评价</b></p>'
++tbl(['维度','指标','等级','观察到的事实（含位置）','置信度'],[
+ ['审美感知','形式要素运用','基本达成','天空用单一平涂蓝，楼房墙面用暖黄，冷暖有区分，缺明度层次','高'],
+ ['审美感知','画面组织','待发展','楼房群与人物挤在右下约 1/4 区域，上方与左侧大片空白，视线无处停留','高'],
+ ['艺术表现','媒材与技法控制','良好','水彩平涂边缘基本干净，人物衣服用点染出布料质感','中'],
+ ['艺术表现','造型与结构','基本达成','头身比约 1:3，四肢长度接近躯干，门窗方正可辨','高'],
+ ['艺术表现','完成度','基本达成','主体完成，右下角人物脚部未收笔，与背景色混在一起','高'],
+ ['创意实践','构思独特性','良好','取俯视角度画村口，不是常见的平视正面构图','中'],
+ ['创意实践','探索与修改','信息不足','仅提供成品图，无草稿或过程照','—'],
+ ['文化理解','主题表达','良好','出现老屋、稻田、人物，可对应「家乡」主题','高'],
+ ['文化理解','美术语言与评述','信息不足','未提供创作说明','—']
+],'wide')
++'<p><b>三、优先改进</b></p>'
++'<ul class="clean">'
++'<li>【画面层】把右下角的楼房群整体往左上挪约一个楼宽的三分之一，让上方天空有呼吸空间，左侧的空白才不只是空。</li>'
++'<li>【方法层】天空用同一支蓝再叠一层，从上往下逐渐加深，天空会有往后退的感觉。</li>'
++'<li>【素养层】下一次动笔前用铅笔画三条不同高低的横线，试三种地平线高度，再选最想画下去的一条。</li>'
++'</ul>'
++'<p class="tip">保留原作特色：俯视角度是你自己找到的看村子的方式，调整构图时别改回平视。</p>'
++'<p><b>四、学生版反馈</b><br>你把村子画成了从上往下看的样子，这是别人没想到的角度。下一步，把房子往左上挪一点，再给天空叠一层更深的蓝。</p>'
++'<p><b>五、教师版反馈</b><br>判断难点：俯视角度是否为主动选择，需对照创作说明确认。本班可能共性：中段学生普遍把主体压在正中或右下角，地平线位置固定。教学建议：下节课先做 3 分钟「同一构图挪三处」对比，再动笔。</p>'
++'<p><b>六、家长版反馈</b><br>孩子这次换了从上往下看的角度画村子，是他自己找到的观察方式；回看时可以问问他，是从哪里往村里看的。</p>'
++'<p><b>七、需教师确认项</b><br>探索与修改、美术语言与评述为信息不足；构思独特性置信度中，建议教师确认。</p>';
+
+var SAMPLE_QUICK = ''
++'<div class="ans-title">示例 · 班级快评 <span class="tag">虚构数据，仅示结构</span></div>'
++'<p class="muted">中段 3 年级｜绘画《我的家乡》｜实物展台抓拍｜8 件</p>'
++'<p><b>一、维度分布</b></p>'
++tbl(['维度','待','基','良','突'],[
+ ['形式要素运用','1','5','2','0'],
+ ['画面组织','3','4','1','0'],
+ ['媒材与技法控制','0','3','4','1'],
+ ['造型与结构','1','4','3','0'],
+ ['完成度','0','2','5','1'],
+ ['构思独特性','0','3','4','1'],
+ ['主题表达','0','2','4','2']
+],'nowrap')
++'<p><b>二、共性短板</b></p>'
++'<ul class="clean">'
++'<li><b>画面组织（涉及 7/8 件）</b>：主体基本压在正中或贴紧上边缘，四周留白均匀 → 下节课用 3 分钟做「挪一挪」：同一构图复印三份，主体分别放正中、偏右下、偏左上，请学生选哪张最耐看。</li>'
++'<li><b>形式要素运用（涉及 6/8 件）</b>：天空一律平涂单色 → 示范同一片天空用三种蓝叠压，请学生在原作天空上补一层。</li>'
++'</ul>'
++'<p><b>三、作品速览</b></p>'
++tbl(['编号','归属','待改维度（等级）','亮点维度','关键提示'],[
+ ['03','陈××','画面组织（待）','主题表达（良）','房屋群整体右移，左侧留白'],
+ ['07','林××','形式要素（基）','构思（突）','天空加第二层蓝，从上往下渐深'],
+ ['12','黄××','造型结构（待）','媒材技法（良）','先定大形，再添门窗细部'],
+ ['18','吴××','媒材技法（基）','完成度（良）','水彩少回涂，一次铺到位'],
+ ['21','张××','画面组织（基）','媒材技法（突）','地平线下移，天空多留三指'],
+ ['26','李××','？（信息不足）','—','待教师确认后再评'],
+ ['29','王××','完成度（基）','构思（良）','右下角人物画完整再收笔'],
+ ['31','—','？（待重拍）','—','见待重拍']
+],'wide')
++'<p><b>四、重点关注</b></p>'
++'<ul class="clean">'
++'<li><b>需人工确认</b>：26 号，创作说明写「我家的果园」，画面为城市街景，说明与内容不符，建议当面核对。</li>'
++'<li><b>讲评样本建议</b>：07 号，把老屋画成俯视角度，可用来讲「换一个视角看熟悉的景物」。</li>'
++'<li><b>风格异常</b>：29 号，线条控制明显超出三年级常见水平，提示核实是否参照图片，不做判定。</li>'
++'</ul>'
++'<p><b>五、待重拍</b></p>'
++tbl(['编号','拒收原因','重拍指引'],[
+ ['31','强反光遮挡画面中部约 1/3','移到窗侧，光源从左前方 45°，人站到作品正上方']
+])
++'<p><b>六、下节课微干预</b><br>3 分钟「挪一挪」构图练习（见第二节）；示范素材用三张同一景物、主体位置不同的对比图。</p>'
++'<p class="tip">本表可按「待改维度」分组，用于分组辅导。</p>';
+
+/* ================= 回答生成 ================= */
+function dimCard(d, hlLevel){
+  var rows = LEVEL_ORDER.map(function(lv){
+    return '<tr'+(lv===hlLevel?' class="hl"':'')+'><td>'+lv+'</td><td>'+d.a[lv]+'</td></tr>';
+  }).join('');
+  var t = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>等级</th><th>表现</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  return '<div class="ans-title">'+d.name+' <span class="tag">'+d.lit+'</span>'+(hlLevel?' <span class="tag">你问的是「'+hlLevel+'」</span>':'')+'</div>'
+    +'<p class="muted">看什么：'+d.scope+'</p>'+t
+    +'<p class="tip">'+d.tip+'</p>';
+}
+
+function lessonCard(L){
+  var rows = L.items.map(function(x){return [x];});
+  var s = '<div class="ans-title">'+L.name+' · 评哪些指标 <span class="tag">课型适配</span></div>'
+    +'<p class="lead">不同课型只评相关指标，不硬套绘画那张表。'+L.name+'评 '+L.items.length+' 项：</p>'
+    +tbl(['指标'],rows);
+  if(L.hasAnchor){
+    s += '<p class="muted">这些指标都有四级锚点，直接问我指标名可看对照。</p>';
+  } else {
+    s += '<p class="tip">这组指标当前没有内置四级锚点，建议教研组按校本评价表补充；构思独特性、探索与修改等通用维度可沿用绘画的锚点。</p>';
+  }
+  return s;
+}
+
+var KB = [
+  {k:['快评和精评','精评和快评','两种模式','怎么选','区别','快评还是精评','通道'],
+   html:'<div class="ans-title">精评卡 vs 班级快评 <span class="tag">两条输出通道</span></div>'
+     +tbl(['','精评卡','班级快评'],[
+        ['什么时候用','单件作品，或需要完整评价（示范课、个别辅导、期末档案）','一次 5 件及以上（课堂当堂、单元末集中）'],
+        ['输出','七节完整卡','六节一屏表'],
+        ['给谁看','可拆出学生版、家长版','只进教师侧'],
+        ['速度','慢，内容全','每件约 10 秒，可整班'],
+        ['用来干什么','个别辅导、成长档案','找共性短板、分组辅导、挑讲评样本']
+      ],'wide')
+     +'<p class="tip">不分通道的产品用两次就会被放弃：40 件作品每件一张卡，没人看得完。</p>',
+   chips:['班级快评示例','评价卡示例','评价维度有哪些']},
+
+  {k:['建议','怎么改','改进','意见','怎么提','评语'],
+   html:'<p class="lead">建议只挂在等级最低的那个维度上，并且指向该维度的具体证据。分三层，最多三条：</p>'
+     +tbl(['层级','什么时候用','要求'],[
+        ['画面层','这节课就能改','指向作品里的具体位置，给可操作调整'],
+        ['方法层','下次创作可试','给一个技法或思路'],
+        ['素养层','长期要练','指向能力，不指向这件作品']
+      ])
+     +'<p><b>格式公式</b>：动作动词 + 具体对象 + 可观察的结果。缺一项就重写。</p>'
+     +tbl(['反例','改成'],[
+        ['注意色彩搭配','背景换成冷色，人物保持暖色，主体会自己跳出来'],
+        ['多练习线条','同一组衣纹换三种线速各画一张，比较哪张更稳'],
+        ['画面比较空','左侧 1/3 区域没有元素，可加一组远景树']
+      ])
+     +'<p class="tip">另外两条硬要求：至少一条要写「保留原作特色」的改法；同一批作品建议不能全班雷同，要按风格分流。</p>',
+   chips:['全部禁用词对照','学生版怎么写','家长版怎么写','评价卡示例']},
+
+  {k:['禁用词','不能说','套话','措辞','替换','什么词'],
+   html:'<div class="ans-title">禁用词 → 替换写法</div>'
+     +'<p class="muted">输出质量差九成是抽象概括。下面这些词一律不许出现：</p>'
+     +tbl(['禁用词','改成'], REPL.map(function(r){return ['「'+r.banned+'」', r.use];}))
+     +'<p class="tip">原则：形容词换成观察，态度要求换成动作。</p>',
+   chips:['建议怎么写','学生版怎么写','「构图很好」怎么说']},
+
+  {k:['打分','分数','总分','百分','评分','排名','量化','星级','几分'],
+   html:'<p class="lead"><b>不打总分，不给百分制，不出星级，不做排名，也不做学生之间的横向对比。</b>等级只作为描述工具，跨维度不加总。</p>'
+     +'<p>老师明确要量化结果时，唯一允许的例外：提供「等级→参考区间」的换算，并同时声明——</p>'
+     +'<ul class="clean"><li>仅用于教师侧档案统计；</li><li>不呈现给学生与家长；</li><li>不用于排名或评比。</li></ul>'
+     +'<p class="tip">需要比高低时，改成和本人过往作品比，或和本课目标比。</p>',
+   chips:['纵向对比怎么做','家长版怎么写','等级怎么分']},
+
+  {k:['家长版','家长会','对家长','发给家长'],
+   html:'<p class="lead">家长版只给一个成长点，只描述进步或特点。</p>'
+     +'<p class="tip">孩子这次换了从上往下看的角度画村子，是他自己找到的观察方式；回看时可以问问他，是从哪里往村里看的。</p>'
+     +'<ul class="clean"><li>不打分、不比较、不把不足排序；</li><li>不提等级词；</li><li>快评表只进教师侧，不进家长端。</li></ul>',
+   chips:['学生版怎么写','纵向对比怎么做','怎么给建议']},
+
+  {k:['学生版','对孩子说','学生反馈','回学生','跟孩子说'],
+   html:'<p class="lead">给学生的版本：一句具体的肯定（指向画面事实）＋ 一个动作。</p>'
+     +'<p class="tip">你把村子画成了从上往下看的样子，这是别人没想到的角度。下一步，把房子往左上挪一点，再给天空叠一层更深的蓝。</p>'
+     +'<p class="muted">不说术语；「视觉张力」「形式美感」这类词确需使用时紧跟一句解释；要让这个年龄的孩子看懂并且做得到。</p>',
+   chips:['家长版怎么写','教师版怎么写','怎么给建议']},
+
+  {k:['教师版','教师反馈','给老师看','教研'],
+   html:'<p class="lead">教师版给三样：判断难点 + 本班可能的共性 + 一条教学建议。</p>'
+     +'<p class="tip">判断难点：俯视角度是否主动选择，需对照创作说明确认。本班可能共性：中段学生普遍把主体压在正中或右下角。教学建议：下节课先做 3 分钟「同一构图挪三处」对比，再动笔。</p>',
+   chips:['学生版怎么写','班级快评示例','怎么给建议']},
+
+  {k:['快评','批量','整班','全班','40件','班级作品'],
+   html:'<p class="lead">一次提交 5 件及以上作品，自动进入快评：只回答「全班普遍缺什么、这件最该改哪一处、哪几件我要亲自复核」。</p>'
+     +'<p><b>六节结构</b></p>'
+     +'<ul class="clean"><li>维度分布（待／基／良／突）</li><li>共性短板（最多 3 条）</li><li>作品速览（每件一行）</li><li>重点关注（人工确认／讲评样本／风格异常）</li><li>待重拍</li><li>下节课微干预</li></ul>'
+     +'<p><b>硬规则</b></p>'
+     +'<ul class="clean">'
+     +'<li>全部内容控制在一屏，每件只占表格一行；</li>'
+     +'<li>「关键提示」≤15 字，仍是「动作＋对象」，不许退化成「注意构图」；</li>'
+     +'<li>同一短板涉及 5 件以上才进「共性短板」，最多 3 条；</li>'
+     +'<li>无法定级写「？」，在「重点关注」里列出，不猜；</li>'
+     +'<li>不设「综合」「总分」「平均分」列；</li>'
+     +'<li>个别作品拒收不阻断其余作品评价。</li>'
+     +'</ul>',
+   chips:['班级快评示例','共性短板怎么写','快评和精评怎么选']},
+
+  {k:['精评','评价卡','完整评价','输出格式','哪些内容','七节'],
+   html:'<p class="lead">单件作品（或教师要求完整评价）走精评，输出七节，不增删，无内容的填「信息不足」。</p>'
+     +'<ol class="clean"><li>整体印象（两句以内，只说事实）</li><li>维度评价（维度｜指标｜等级｜带位置的事实｜置信度）</li><li>优先改进（画面层／方法层／素养层）</li><li>学生版反馈</li><li>教师版反馈</li><li>家长版反馈</li><li>需教师确认项</li></ol>',
+   chips:['评价卡示例','快评和精评怎么选','家长版怎么写']},
+
+  {k:['采集','拍照','拍摄','扫描','上传','图片不清','模糊','反光','拍歪','展台','采集台'],
+   html:'<p class="lead">不合格的图不评，先给具体重拍指引——拿劣质图硬评比不评更伤信任。</p>'
+     +'<p><b>五种情况直接拒评</b></p>'
+     +'<ul class="clean"><li>主体模糊、对焦失败</li><li>边缘裁切，作品未拍全</li><li>强反光或阴影遮挡超过画面 1/5</li><li>透视倾斜导致长宽比明显失真（目测超过约 15%）</li><li>分辨率不足，看不清笔触或线条</li></ul>'
+     +'<p><b>重拍指引要说清四件事</b>：要拍到什么、怎么摆放、光源在哪一侧、是否需要压平。不要只说「图片不清晰，请重新上传」。</p>'
+     +tbl(['采集方式','可能带来的偏差'],[
+        ['扫描件','压平后细节锐利、色彩偏冷，可能在媒材质感、完成度上判高'],
+        ['手机强光','高光溢出，可能把浅色细节误判为未完成'],
+        ['透视倾斜','降低画面组织、造型结构判断的准确性']
+      ])
+     +'<p class="tip">同一学生前后作品采集方式不同，纵向对比只能标注「仅供参考」。全学期比较统一用固定采集台；讲评环节用实物展台，投屏和抓拍同步完成。</p>',
+   chips:['纵向对比怎么做','作品码怎么用','快评和精评怎么选']},
+
+  {k:['学段','低段','高段','中段','年级','小朋友','低年级','高年级'],
+   html:'<div class="ans-title">学段分档 <span class="tag">判定尺度</span></div>'
+     +tbl(['学段','判定尺度'], STAGES.map(function(s){return [s.name, s.rule];}))
+     +'<p class="tip">用成人审美标准评儿童画是最常见的系统性偏差。低段看敢不敢画、有没有想法，高段才逐步加技法权重。</p>',
+   chips:['评价维度有哪些','等级怎么分','快评和精评怎么选']},
+
+  {k:['信息不足','不确定','没看清','判断不了','无法判断','缺材料'],
+   html:'<p class="lead">不猜。做不到就说做不到，这比编一个等级专业。</p>'
+     +'<ul class="clean">'
+     +'<li>某维度在现有材料下判断不了 → 填「信息不足」，并说明缺什么材料；</li>'
+     +'<li>只有成品图、没有创作说明 → 「美术语言与评述」一律信息不足；</li>'
+     +'<li>置信度为低 → 必须追加「建议教师确认」；</li>'
+     +'<li>归属信息缺失 → 统一用「该作品」，不得编造姓名。</li>'
+     +'</ul>',
+   chips:['置信度怎么用','证据怎么写','评价维度有哪些']},
+
+  {k:['画得不像','不像','写实','画歪','比例不对','幼稚','画得差','难看','画得不好'],
+   html:'<p class="lead"><b>不以写实程度作为造型优劣标准，不以像不像范画作为创意标准。</b></p>'
+     +'<p>儿童画里的变形、夸张、比例失调，先当作表达选择，不是错误。</p>'
+     +'<p>要指问题时说事实，不评价水平：</p>'
+     +tbl(['别说','改成'],[
+        ['造型不准','头身比约 1:3，四肢长度与躯干接近'],
+        ['画得不像','梯形屋顶画成了三角形，门在画面左下角'],
+        ['太幼稚','人物只用圆形和直线，没有出现第二层细节']
+      ])
+     +'<p class="tip">只评价当前作品的具体表现，不评价天赋和水平。</p>',
+   chips:['怎么给建议','疑似代笔怎么办','等级怎么分']},
+
+  {k:['代笔','临摹','抄袭','大人画','超出水平'],
+   html:'<p class="lead">不指责、不下结论，只提示核实。</p>'
+     +'<p>疑似临摹印刷品、成人代笔、明显超出学段能力：只写进「需教师确认项」，例如「线条控制明显超出三年级常见水平，建议核实是否参照图片」。</p>'
+     +'<p class="muted">这条也只出现在教师侧，不写进学生版、家长版。</p>',
+   chips:['置信度怎么用','家长版怎么写','怎么给建议']},
+
+  {k:['共性短板','短板','微干预','班级问题','集体','下节课','讲评'],
+   html:'<p class="lead">「共性短板」只收全班性的问题，不是把每个人的问题拼起来。</p>'
+     +'<ul class="clean">'
+     +'<li>门槛：同一短板涉及 5 件以上才可进入，最多 3 条，按涉及件数排序；</li>'
+     +'<li>格式：维度名（涉及 X/Y 件）：画面共性证据 → 一个一节课内能做完的教学动作；</li>'
+     +'<li>不足 5 件的个别问题，只写在速览表的「关键提示」里；</li>'
+     +'<li>配一条「下节课微干预」：5–10 分钟可完成的课堂动作 + 一个示范素材方向。</li>'
+     +'</ul>'
+     +'<p class="tip">讲评样本只说明它示范了什么：不得出现最好、最优秀，不得排序。</p>',
+   chips:['班级快评示例','快评和精评怎么选','怎么给建议']},
+
+  {k:['雷同','同质','都一样','分流','全是一条','一模一样'],
+   html:'<p class="lead">同一批作品不能收到同一条建议，否则等于用 AI 把学生抹成一个模子。</p>'
+     +'<ul class="clean">'
+     +'<li>多条建议高度雷同时，按风格倾向分流：偏装饰 / 偏叙事 / 偏写实 / 偏抽象；</li>'
+     +'<li>每条建议要有一条「保留原作特色」的改法；</li>'
+     +'<li>「讲评样本」只说它示范了什么，不能排序、不能评比。</li>'
+     +'</ul>',
+   chips:['怎么给建议','班级快评示例','家长版怎么写']},
+
+  {k:['作品码','归属','学号','对不上','谁的作品','姓名'],
+   html:'<p class="lead">一件作品对应一名学生，宁缺勿错。</p>'
+     +'<ul class="clean">'
+     +'<li>作品码：A6 贴纸印「学号-序号」加二维码，学生画完自己贴，扫一下即建档；</li>'
+     +'<li>有作品码 / 学号 / 创作说明时，须与画面内容交叉核对；</li>'
+     +'<li>说明与画面明显不符（说明写果园、画面是街景）→ 列入「需教师确认项」；</li>'
+     +'<li>没有归属信息统一用「该作品」，不得编造姓名。</li>'
+     +'</ul>',
+   chips:['采集要注意什么','纵向对比怎么做','评价维度有哪些']},
+
+  {k:['成长','档案','纵向','学期','前后对比','进步'],
+   html:'<p class="lead">纵向可以量化，横向不行。</p>'
+     +'<ul class="clean">'
+     +'<li>只和本人过往作品或本课目标比，不做学生之间比较；</li>'
+     +'<li>采集方式要一致：9 月手机拍、11 月采集台拍，等级跳档多数只是换了设备；</li>'
+     +'<li>采集方式不同时，结论只作参考并明确提示；</li>'
+     +'<li>成长档案看趋势：等级随学期的变化曲线，比一个总分更能说明问题。</li>'
+     +'</ul>',
+   chips:['采集要注意什么','家长版怎么写','能不能打个分排名']},
+
+  {k:['自检','输出前','规范','审核','检查'],
+   html:'<p class="lead">输出前逐项确认，任一项不过就重写：</p>'
+     +'<ol class="clean">'
+     +'<li>是否出现分数、排名、横向比较？</li>'
+     +'<li>每条等级是否都有带位置的事实支撑？</li>'
+     +'<li>建议是否都满足「动作＋对象＋可观察结果」？</li>'
+     +'<li>是否有以写实或像范画为标准的表述？</li>'
+     +'<li>是否有形容词代替观察、人格归因、天赋评价？</li>'
+     +'<li>低置信项是否都标了「建议教师确认」？</li>'
+     +'<li>学生版是否能让这个年龄的孩子看懂并做得到？</li>'
+     +'<li>是否声明了采集方式与（如有必要的）纵向对比限制？</li>'
+     +'</ol>',
+   chips:['评价维度有哪些','怎么给建议','能不能打个分排名']},
+
+  {k:['隐私','家庭信息','家庭情况','安全','数据'],
+   html:'<p class="lead">不推断学生的家庭、经济、健康、心理等隐私。</p>'
+     +'<ul class="clean">'
+     +'<li>家长版只写一个成长点，不打分、不比较、不列不足排序；</li>'
+     +'<li>快评表只进教师侧，不进家长端；</li>'
+     +'<li>作品与个人信息按校内数据规范处理，不上传公网、不做训练语料。</li>'
+     +'</ul>',
+   chips:['家长版怎么写','快评和精评怎么选','评价维度有哪些']},
+
+  {k:['接入','平台','豆包','扣子','部署','提示词','怎么用起来','上架','大模型'],
+   html:'<p class="lead">这一页是离线知识库版：所有回答来自内置评价手册，不联网、不调用大模型。</p>'
+     +'<p>要让它看懂作品并自由作答，把《美育作品评价助手-系统提示词.md》整段粘进平台的人设字段；开场白和 4 个引导问题在配置 JSON 里。</p>'
+     +'<ul class="clean">'
+     +'<li>豆包智能体 / 扣子 / 文心：直接粘系统提示词；</li>'
+     +'<li>支持 JSON 的平台：导入配置，system_prompt 作为系统消息；</li>'
+     +'<li>已有自建流程：rubric 和 lexicon 挂知识库或做正则校验。</li>'
+     +'</ul>',
+   chips:['使用流程是什么','你是谁','评价维度有哪些']},
+
+  {k:['流程','怎么开始','步骤','工作流','怎么操作','怎么使用'],
+   html:'<p class="lead">一节课里老师真的会做的事，只有五步。</p>'
+     +'<ol class="clean">'
+     +'<li>拍照：统一采集方式，扫作品码；</li>'
+     +'<li>说一句学段和课型，例：三年级绘画《我的家乡》；</li>'
+     +'<li>看评价卡（单件）或班级快评（5 件以上）；</li>'
+     +'<li>按「待改维度」分组辅导；</li>'
+     +'<li>把教师改判的那几条留档，攒成校本标定样本。</li>'
+     +'</ol>',
+   chips:['采集要注意什么','快评和精评怎么选','评价维度有哪些']},
+
+  {k:['证据','依据什么','位置怎么写','九宫格','事实怎么写','写事实'],
+   html:'<p class="lead">每条等级都要有「证据三件套」。</p>'
+     +tbl(['要素','要求'],[
+        ['位置','九宫格或方位 + 占幅，如「主体在画面右下的四分之一区域」'],
+        ['事实','只写看到的，不写感受'],
+        ['置信度','高 / 中 / 低，低就标「建议教师确认」']
+      ])
+     +tbl(['反例','正例'],[
+        ['线条很生动','头发用了三条连续曲线，末梢收笔变细'],
+        ['构图很好','主体在偏右下，左侧留白约占 1/4']
+      ]),
+   chips:['置信度怎么用','「构图很好」怎么说','等级怎么分']},
+
+  {k:['置信度','置信','把握','确定性'],
+   html:'<p class="lead">每条评价都要标置信度：高 / 中 / 低。</p>'
+     +'<ul class="clean"><li>高：画面清晰、证据明确；</li><li>中：需要推断（如角度是选择还是失误）；</li><li>低：必须追加「建议教师确认」，并进入「需教师确认项」。</li></ul>'
+     +'<p class="tip">承认不确定，比给一个硬邦邦的等级更可信。</p>',
+   chips:['信息不足怎么办','证据怎么写','等级怎么分']},
+
+  {k:['评价维度','维度有哪些','哪些维度','指标体系','评什么','评价什么','四大素养','核心素养','素养','指标','其他维度','哪些方面'],
+   html:'<p class="lead">评价维度锚定课标四大核心素养，共 4 个素养、9 个指标。每个指标都用四级等级描述，不出分数。</p>'
+     +tbl(['核心素养','指标','看什么'],[
+        ['审美感知','形式要素运用','色彩、线条、形状、肌理'],
+        ['审美感知','画面组织','构图、主次、空间'],
+        ['艺术表现','媒材与技法控制','工具控制、媒材特性'],
+        ['艺术表现','造型与结构','形体、比例、结构关系'],
+        ['艺术表现','完成度','整体完成、细节收尾'],
+        ['创意实践','构思独特性','构思来源、个人视角'],
+        ['创意实践','探索与修改','试错、迭代、过程痕迹'],
+        ['文化理解','主题表达','主题对应、情感传达'],
+        ['文化理解','美术语言与评述','口头或文字说明（需创作说明）']
+      ])
+     +'<p class="tip">想知道某一项的四个等级怎么判，直接问我具体的指标名，比如「画面组织」。依据是义务教育艺术课程标准（2022 版）。</p>',
+   chips:['画面组织','等级怎么分','课型不同评的指标一样吗','评价卡示例']},
+
+  {k:['等级','四级','几档','怎么定级','定级','水平怎么分','不同年级'],
+   html:'<p class="lead">统一四级，只看描述，不加总。</p>'
+     +tbl(['等级','含义','典型表现'], LEVELS.map(function(l){return [l.name, l.def, l.typical];}))
+     +'<p class="muted">每个指标的具体锚点不同，问指标名可看对照。跨维度不加总，不做「综合等级」。</p>',
+   chips:['评价维度有哪些','年级不同标准一样吗','能不能打个分排名']},
+
+  {k:['课型不同','评的指标一样','课型','课程类型','不同课','课型适配'],
+   html:'<p class="lead">同一张表不能通吃所有课型。五种课型各评哪些指标：</p>'
+     +tbl(['课型','评哪些指标'], LESSONS.map(function(L){return [L.name, L.items.join('、')];}))
+     +'<p class="muted">书法、手工、设计、欣赏这四类目前只有指标清单，四级锚点建议由教研组按校本补充。</p>',
+   chips:['评价维度有哪些','等级怎么分','评价卡示例']},
+
+  {k:['你是谁','你能做什么','会什么','帮助','怎么问','你好','hello','hi','在吗','介绍'],
+   html:'<p class="lead">我是「美育作品评价助手」的问答版。可以问我：</p>'
+     +'<ul class="clean">'
+     +'<li><b>标准类</b>：评价维度有哪些、画面组织怎么算良好、等级怎么分</li>'
+     +'<li><b>规则类</b>：能不能打分、家长版怎么写、禁用词</li>'
+     +'<li><b>操作类</b>：拍照要注意什么、快评和精评怎么选、作品码怎么用</li>'
+     +'<li><b>示例</b>：评价卡示例 / 班级快评示例</li>'
+     +'</ul>'
+     +'<p class="muted">这一页是离线知识库版，回答来自内置评价手册；要让它看图评作品，问我「怎么接入平台」。</p>',
+   chips:['评价维度有哪些','评价卡示例','怎么接入平台']}
+];
+
+/* ================= 问答引擎 ================= */
+function answerOf(text){
+  var q = String(text).replace(/\s+/g,'').toLowerCase();
+  if(!q) return null;
+
+  /* 1. 禁用词命中 */
+  for(var i=0;i<REPL.length;i++){
+    if(q.indexOf(REPL[i].banned.toLowerCase())>-1){
+      return {
+        html:'<div class="ans-title">建议换个说法</div>'
+          +'<p>「'+REPL[i].banned+'」这种句子学生用不上。改成：</p>'
+          +'<p class="tip">'+REPL[i].use+'</p>'
+          +'<p class="muted">其余对照见「禁用词对照」。</p>',
+        chips:['全部禁用词对照','建议怎么写','学生版怎么写']
+      };
+    }
+  }
+
+  /* 2. 示例请求 */
+  if(/(示例|样例|例子|示范|模板|模版|长什么样|看一下卡)/.test(q)){
+    if(q.indexOf('快评')>-1||q.indexOf('班级')>-1||q.indexOf('全班')>-1){
+      return {html:SAMPLE_QUICK, chips:['快评和精评怎么选','共性短板怎么写','评价维度有哪些']};
+    }
+    return {html:SAMPLE_FULL, chips:['快评和精评怎么选','怎么给建议','班级快评示例']};
+  }
+
+  /* 3. 具体指标（可带等级高亮） */
+  var bestDim=null, bestLen=0;
+  for(var d=0;d<DIMS.length;d++){
+    var names = DIMS[d].alias.concat([DIMS[d].name]);
+    for(var n=0;n<names.length;n++){
+      var nm = names[n].toLowerCase();
+      if(q.indexOf(nm)>-1 && nm.length>bestLen){ bestDim=DIMS[d]; bestLen=nm.length; }
+    }
+  }
+  if(bestDim){
+    var hl=null;
+    for(var l=0;l<LEVEL_ORDER.length;l++){
+      if(q.indexOf(LEVEL_ORDER[l])>-1){ hl=LEVEL_ORDER[l]; break; }
+    }
+    return {html:dimCard(bestDim, hl), chips:['评价维度有哪些','等级怎么分','评价卡示例']};
+  }
+
+  /* 4. 素养级查询 */
+  var lits=['审美感知','艺术表现','创意实践','文化理解'];
+  for(var t=0;t<lits.length;t++){
+    if(q.indexOf(lits[t])>-1){
+      var rows='';
+      for(var dd=0;dd<DIMS.length;dd++){
+        if(DIMS[dd].lit===lits[t]){
+          rows += '<tr><td>'+DIMS[dd].name+'</td><td>'+DIMS[dd].a['待发展']+'</td><td>'+DIMS[dd].a['基本达成']+'</td><td>'+DIMS[dd].a['良好']+'</td><td>'+DIMS[dd].a['突出']+'</td></tr>';
+        }
+      }
+      var html='<div class="ans-title">'+lits[t]+' <span class="tag">核心素养</span></div>'
+        +'<div class="tbl-wrap"><table class="tbl wide"><thead><tr><th>指标</th><th>待</th><th>基</th><th>良</th><th>突</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+      return {html:html, chips:['评价维度有哪些','等级怎么分','评价卡示例']};
+    }
+  }
+
+  /* 5. 等级单问 */
+  for(var lv=0;lv<LEVEL_ORDER.length;lv++){
+    if(q.indexOf(LEVEL_ORDER[lv])>-1){
+      return {
+        html:'<p class="lead">「'+LEVEL_ORDER[lv]+'」是四级等级之一：'+LEVELS[lv].def+'。典型表现：'+LEVELS[lv].typical+'。</p>'
+          +'<p class="muted">同一等级在不同指标上的锚点不同，例如「画面组织」的'+LEVEL_ORDER[lv]+'指：'+DIMS[1].a[LEVEL_ORDER[lv]]+'。</p>'
+          +'<p class="tip">问某个指标名，可以看它的四个等级全表。</p>',
+        chips:['评价维度有哪些','等级怎么分','评价卡示例']
+      };
+    }
+  }
+
+  /* 6. 学段 */
+  for(var s=0;s<STAGES.length;s++){
+    for(var sk=0;sk<STAGES[s].k.length;sk++){
+      if(q.indexOf(STAGES[s].k[sk])>-1){
+        return {
+          html:'<div class="ans-title">'+STAGES[s].name+' <span class="tag">学段分档</span></div>'
+            +'<p class="lead">'+STAGES[s].rule+'。</p>'
+            +tbl(['学段','判定尺度'], STAGES.map(function(x){return [x.name, x.rule];}))
+            +'<p class="tip">用成人审美标准评儿童画是最常见的系统性偏差，务必在判定前先对学段。</p>',
+          chips:['评价维度有哪些','等级怎么分','快评和精评怎么选']
+        };
+      }
+    }
+  }
+
+  /* 7. 课型 */
+  for(var ls=0;ls<LESSONS.length;ls++){
+    for(var lk=0;lk<LESSONS[ls].k.length;lk++){
+      if(q.indexOf(LESSONS[ls].k[lk])>-1){
+        return {html:lessonCard(LESSONS[ls]), chips:['评价维度有哪些','等级怎么分','评价卡示例']};
+      }
+    }
+  }
+
+  /* 8. 知识库打分 */
+  var best=null, score=0;
+  for(var b=0;b<KB.length;b++){
+    var sc=0;
+    for(var k=0;k<KB[b].k.length;k++){
+      if(q.indexOf(KB[b].k[k].toLowerCase())>-1) sc += KB[b].k[k].length;
+    }
+    if(sc>score){ score=sc; best=KB[b]; }
+  }
+  if(best && score>=2){
+    return {html:best.html, chips:best.chips||[]};
+  }
+
+  return {
+    html:'<p class="lead">这个问题超出了我内置手册的范围。换个说法，或者试试下面这些：</p>'
+      +'<p class="muted">可以问：评价维度、等级怎么分、建议怎么写、拍照要注意什么、家长版怎么写、书法怎么评、快评示例。</p>',
+    chips:['评价维度有哪些','等级怎么分','怎么给建议','评价卡示例','怎么接入平台']
+  };
+}
+
+/* ================= 界面逻辑 ================= */
+var chatEl = document.getElementById('chat');
+var formEl = document.getElementById('form');
+var inputEl = document.getElementById('input');
+var sendEl = document.getElementById('send');
+var busy = false;
+var typingRow = null;
+
+var QUICK = [
+  '评价维度有哪些',
+  '四级等级怎么分',
+  '能不能打个分排名',
+  '建议怎么写',
+  '「构图很好」怎么说',
+  '家长版怎么写',
+  '书法怎么评',
+  '拍照要注意什么',
+  '快评和精评怎么选',
+  '评价卡示例',
+  '班级快评示例',
+  '怎么接入平台'
+];
+
+var WELCOME = ''
++'<div class="ans-title">你好，我是「美育作品评价助手」 <span class="tag">离线知识库版</span></div>'
++'<p class="lead">我可以直接回答关于<b>评价维度、等级判定、改进建议、采集上传、输出格式</b>的问题；也可以给你看一张完整的评价卡或班级快评示例。</p>'
++'<p class="muted">我不会给作品打分、排名，也不做学生之间的横向对比。</p>';
+
+function scrollDown(){
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function addUser(text){
+  var row = document.createElement('div');
+  row.className = 'row user';
+  row.innerHTML = '<div class="bubble">' + esc(text).replace(/\n/g,'<br>') + '</div>';
+  chatEl.appendChild(row);
+  scrollDown();
+}
+
+function addAgent(html, chips){
+  var row = document.createElement('div');
+  row.className = 'row agent';
+  var chipHtml = '';
+  if(chips && chips.length){
+    chipHtml = '<div class="follow">' + chips.map(function(c){
+      return '<button type="button" class="chip" data-q="' + esc(c) + '">' + esc(c) + '</button>';
+    }).join('') + '</div>';
+  }
+  row.innerHTML = '<div class="avatar" aria-hidden="true">美</div><div class="bubble">' + html + chipHtml + '</div>';
+  chatEl.appendChild(row);
+  scrollDown();
+}
+
+function showTyping(){
+  typingRow = document.createElement('div');
+  typingRow.className = 'row agent typing';
+  typingRow.innerHTML = '<div class="avatar" aria-hidden="true">美</div><div class="bubble"><span class="dots"><i></i><i></i><i></i></span></div>';
+  chatEl.appendChild(typingRow);
+  scrollDown();
+}
+function hideTyping(){
+  if(typingRow && typingRow.parentNode){ typingRow.parentNode.removeChild(typingRow); }
+  typingRow = null;
+}
+
+function ask(text){
+  text = String(text||'').trim();
+  if(!text || busy) return;
+  busy = true;
+  sendEl.disabled = true;
+  addUser(text);
+  inputEl.value = '';
+  autoSize();
+  showTyping();
+  var delay = 360 + Math.min(620, text.length * 16);
+  setTimeout(function(){
+    var res = answerOf(text);
+    hideTyping();
+    if(res){ addAgent(res.html, res.chips); }
+    busy = false;
+    sendEl.disabled = false;
+    inputEl.focus();
+  }, delay);
+}
+
+function autoSize(){
+  inputEl.style.height = 'auto';
+  inputEl.style.height = Math.min(120, Math.max(44, inputEl.scrollHeight)) + 'px';
+}
+
+formEl.addEventListener('submit', function(e){
+  e.preventDefault();
+  ask(inputEl.value);
+});
+inputEl.addEventListener('input', autoSize);
+inputEl.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    ask(inputEl.value);
+  }
+});
+
+chatEl.addEventListener('click', function(e){
+  var t = e.target;
+  if(t && t.classList && t.classList.contains('chip')){
+    ask(t.getAttribute('data-q'));
+  }
+});
+
+/* 侧栏与初始欢迎 */
+(function init(){
+  var box = document.getElementById('sideChips');
+  QUICK.forEach(function(q){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = q;
+    b.addEventListener('click', function(){ ask(q); });
+    box.appendChild(b);
+  });
+  addAgent(WELCOME, ['评价维度有哪些','评价卡示例','怎么接入平台']);
+})();
+
+document.getElementById('reset').addEventListener('click', function(){
+  chatEl.innerHTML = '';
+  busy = false;
+  sendEl.disabled = false;
+  hideTyping();
+  addAgent(WELCOME, ['评价维度有哪些','评价卡示例','怎么接入平台']);
+  inputEl.focus();
+});
+</script>
+</body>
+</html>
