@@ -1,0 +1,10 @@
+# CODEOWNERS
+# 注意：必须把下面的 @your-github-name 换成你们实际维护者的 GitHub 用户名，否则此文件不生效。
+# 生效后：改动对应路径的 PR 会自动请求该人审核。
+
+*                       @your-github-name
+/prompt/                @your-github-name
+/config/                @your-github-name
+/site/                  @your-github-name
+/docs/                  @your-github-name
+/.github/               @your-github-name

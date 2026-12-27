@@ -1,0 +1,12 @@
+# 操作系统与编辑器
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+.idea/
+.vscode/
+
+# 学生相关：绝不进仓库
+student-works/
+*.xlsx
+*.csv
