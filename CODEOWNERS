@@ -1,10 +1,9 @@
 # CODEOWNERS
-# 注意：必须把下面的 @your-github-name 换成你们实际维护者的 GitHub 用户名，否则此文件不生效。
-# 生效后：改动对应路径的 PR 会自动请求该人审核。
+# 维护者：@leehua72（如需更换，把下面各行用户名一起改掉即可）
 
-*                       @your-github-name
-/prompt/                @your-github-name
-/config/                @your-github-name
-/site/                  @your-github-name
-/docs/                  @your-github-name
-/.github/               @your-github-name
+*                       @leehua72
+/prompt/                @leehua72
+/config/                @leehua72
+/site/                  @leehua72
+/docs/                  @leehua72
+/.github/               @leehua72
