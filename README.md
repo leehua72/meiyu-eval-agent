@@ -4,6 +4,10 @@
 
 当前版本：`v1.0.0`（2026-12-27）
 
+- 仓库地址：https://github.com/leehua72/meiyu-eval-agent
+- 在线问答页（GitHub Pages）：https://leehua72.github.io/meiyu-eval-agent/
+- 协作开关：`main` 已开启分支保护（合并必须走 PR）；`CODEOWNERS` 审核人已填 `@leehua72`
+
 ---
 
 ## 这个仓库里有什么
@@ -52,18 +56,21 @@
 
 ---
 
-## 三步上线（不用装 Git）
+## 现在怎么用（协作模式已启用）
 
-1. GitHub 右上角 **New repository** → 仓库名填 `meiyu-eval-agent` → 选 Public（免费账号的 Pages 要求公开）→ 创建。
-2. 进入空仓库 → **Add file → Upload files** → 把本文件夹里的全部内容（含 `.github/`、`prompt/`、`config/`、`site/`、`docs/`）拖进去 → Commit。
-3. **Settings → Pages → Build and deployment → Source 选 GitHub Actions** → 等 `.github/workflows/pages.yml` 跑完 → 得到 `https://<用户名>.github.io/<仓库名>/`。
+1. 老师要提意见 → 打开仓库 **Issues → New issue**，选模板（文案修改 / 问题反馈 / 新维度或新课型）。
+2. 老师要改一句话 → 打开对应文件 → 点铅笔（或按 `.` 进 github.dev）→ 提交时选 **Create a new branch for this commit and start a pull request** → 等维护者合并。
+3. **main 已开启分支保护**，只能通过 PR 合并，任何人都不能直接改正式版；当前未强制审批人数，维护者可自行合并，加第二位编辑后可在 Settings → Branches 打开「Require approvals」。
+4. **CODEOWNERS 审核人已填 `@leehua72`**，改动 `prompt/`、`config/`、`site/`、`docs/`、`.github/` 的 PR 会自动请求该人审核。
+5. 每次合并到 `main`，`site/index.html` 自动重新发布到 GitHub Pages；改动 `config/` 或 `prompt/` 自动跑校验（JSON 能否解析、提示词两处是否同步、维度是否 9 项）。
 
-再补两步，协作模式才真正生效：
+### 如果要重建一份（备份 / 迁移用）
 
-- **保护 main**：Settings → Rules / Branches → 给 `main` 加规则 → 勾选「Require a pull request before merging」。这样任何人都不能直接改正式版。
-- **填审核人**：把 `CODEOWNERS` 里的 `@your-github-name` 换成实际维护者的 GitHub 用户名（不改则此文件不生效）。
-
-之后每次合并到 `main`，`site/index.html` 会自动重新发布；改动 `config/` 或 `prompt/` 会自动跑一次校验（JSON 能否解析、提示词两处是否同步、维度是否 9 项）。不想用 Pages，删掉 `.github/workflows/pages.yml` 即可，页面照样能用浏览器本地打开。
+1. GitHub **New repository** → 仓库名 `meiyu-eval-agent` → Public（免费账号的 Pages 要求公开）。
+2. **Add file → Upload files** → 把本文件夹全部内容拖进去 → Commit。
+3. **Settings → Pages → Source 选 GitHub Actions** → 手动运行一次 `pages.yml`（Run workflow）→ 得到 `https://<用户名>.github.io/<仓库名>/`。
+4. **Settings → Branches → Add classic branch protection rule** → 分支名 `main` → 勾选「Require a pull request before merging」→ Create。
+5. 把 `CODEOWNERS` 里的用户名换成新维护者。
 
 ---
 
